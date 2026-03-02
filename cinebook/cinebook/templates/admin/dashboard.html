@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">⚙ Admin Panel</div>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-item active">📊 Dashboard</a>
+            <a href="{{ url_for('admin_movies') }}" class="admin-nav-item">🎬 Movies</a>
+            <a href="{{ url_for('admin_theatres') }}" class="admin-nav-item">🏛 Theatres</a>
+            <a href="{{ url_for('admin_shows') }}" class="admin-nav-item">📅 Shows</a>
+            <a href="{{ url_for('movies') }}" class="admin-nav-item">🌐 View Site</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-page-header">
+            <h1>Dashboard</h1>
+            <p>Welcome back, {{ session.username }} 👋</p>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:linear-gradient(135deg,#e94560,#c0392b)">🎬</div>
+                <div class="stat-body">
+                    <span class="stat-num">{{ stats.movies }}</span>
+                    <span class="stat-label">Total Movies</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:linear-gradient(135deg,#00b894,#00cec9)">🏛</div>
+                <div class="stat-body">
+                    <span class="stat-num">{{ stats.theatres }}</span>
+                    <span class="stat-label">Theatres</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:linear-gradient(135deg,#6c5ce7,#a29bfe)">📅</div>
+                <div class="stat-body">
+                    <span class="stat-num">{{ stats.shows }}</span>
+                    <span class="stat-label">Shows Scheduled</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:linear-gradient(135deg,#fdcb6e,#e17055)">🎟</div>
+                <div class="stat-body">
+                    <span class="stat-num">{{ stats.bookings }}</span>
+                    <span class="stat-label">Total Bookings</span>
+                </div>
+            </div>
+            <div class="stat-card revenue-card">
+                <div class="stat-icon" style="background:linear-gradient(135deg,#00b894,#55efc4)">💰</div>
+                <div class="stat-body">
+                    <span class="stat-num">₹{{ "{:,.0f}".format(stats.revenue) }}</span>
+                    <span class="stat-label">Total Revenue</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT BOOKINGS -->
+        <div class="admin-table-section">
+            <div class="table-header">
+                <h2>Recent Bookings</h2>
+            </div>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>User</th>
+                            <th>Movie</th>
+                            <th>Theatre</th>
+                            <th>Date & Time</th>
+                            <th>Seats</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in recent_bookings %}
+                        <tr>
+                            <td>{{ b.id }}</td>
+                            <td><span class="user-chip">{{ b.username }}</span></td>
+                            <td>{{ b.movie_name }}</td>
+                            <td>{{ b.theatre_name }}</td>
+                            <td>{{ b.show_date.strftime('%d %b') }} · {{ b.show_time.strftime('%I:%M %p') }}</td>
+                            <td>{{ b.seats | join(', ') }}</td>
+                            <td class="amount-cell">₹{{ b.total_price|int }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

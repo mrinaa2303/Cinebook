@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-visual">
+        <div class="auth-backdrop"></div>
+        <div class="auth-tagline">
+            <h1>Your cinema<br>universe awaits.</h1>
+            <p>Create an account and never miss a show.</p>
+        </div>
+        <div class="floating-cards">
+            <div class="fc fc1">🎪</div>
+            <div class="fc fc2">🌟</div>
+            <div class="fc fc3">🎦</div>
+            <div class="fc fc4">🎟</div>
+        </div>
+    </div>
+    <div class="auth-form-section">
+        <div class="auth-card">
+            <div class="auth-header">
+                <a href="#" class="auth-logo">🎬 CineBook</a>
+                <h2>Create account</h2>
+                <p>Join thousands of movie lovers</p>
+            </div>
+            <form method="POST" action="{{ url_for('register') }}" class="auth-form" id="registerForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">👤</span>
+                        <input type="text" id="username" name="username" placeholder="Choose a username" required minlength="3" maxlength="30">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email <span class="optional">(optional)</span></label>
+                    <div class="input-wrap">
+                        <span class="input-icon">✉</span>
+                        <input type="email" id="email" name="email" placeholder="your@email.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="password" name="password" placeholder="Min 6 characters" required minlength="6">
+                        <button type="button" class="toggle-pw" onclick="togglePassword('password')">👁</button>
+                    </div>
+                    <div class="pw-strength" id="pwStrength"></div>
+                </div>
+                <button type="submit" class="btn-auth">
+                    <span>Create Account</span>
+                    <span class="btn-arrow">→</span>
+                </button>
+            </form>
+            <div class="auth-divider"><span>or</span></div>
+            <p class="auth-switch">Already a member? <a href="{{ url_for('login') }}">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('password').addEventListener('input', function() {
+    const pw = this.value;
+    const bar = document.getElementById('pwStrength');
+    let str = 0;
+    if (pw.length >= 6) str++;
+    if (pw.length >= 10) str++;
+    if (/[A-Z]/.test(pw)) str++;
+    if (/[0-9]/.test(pw)) str++;
+    if (/[^A-Za-z0-9]/.test(pw)) str++;
+    const labels = ['', 'Weak', 'Fair', 'Good', 'Strong', 'Very Strong'];
+    const colors = ['', '#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#00b894'];
+    bar.innerHTML = pw ? `<div class="pw-bar" style="width:${str*20}%;background:${colors[str]}"></div><span>${labels[str]}</span>` : '';
+});
+</script>
+{% endblock %}

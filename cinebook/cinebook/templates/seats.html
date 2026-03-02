@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+{% block title %}Select Seats — {{ show.movie_name }}{% endblock %}
+{% block content %}
+
+<div class="seats-page">
+    <!-- MINI SHOW INFO BAR -->
+    <div class="show-info-bar">
+        <div class="container show-info-inner">
+            <div class="show-info-left">
+                <img src="{{ show.poster }}" alt="" class="mini-poster"
+                     onerror="this.src='https://via.placeholder.com/60x90/1a1a2e/e94560?text=P'">
+                <div>
+                    <h3 class="show-movie-name">{{ show.movie_name }}</h3>
+                    <p class="show-details">
+                        {{ show.theatre_name }} &nbsp;·&nbsp;
+                        Screen {{ show.screen_number }} &nbsp;·&nbsp;
+                        {{ show.show_date.strftime('%a, %d %b') }} &nbsp;·&nbsp;
+                        <strong>{{ show.show_time.strftime('%I:%M %p') }}</strong>
+                    </p>
+                </div>
+            </div>
+            <div class="show-info-right">
+                <span class="price-label">₹{{ show.price|int }} per seat</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container seats-container">
+        <!-- SCREEN -->
+        <div class="screen-wrap">
+            <div class="screen">
+                <div class="screen-glow"></div>
+                <span>SCREEN</span>
+            </div>
+            <div class="screen-perspective"></div>
+        </div>
+
+        <!-- LEGEND -->
+        <div class="seat-legend">
+            <div class="legend-item"><div class="seat-demo available"></div><span>Available</span></div>
+            <div class="legend-item"><div class="seat-demo selected"></div><span>Selected</span></div>
+            <div class="legend-item"><div class="seat-demo booked"></div><span>Booked</span></div>
+        </div>
+
+        <!-- SEAT GRID -->
+        <div class="seat-grid-wrapper">
+            <form method="POST" action="{{ url_for('confirm') }}" id="seatsForm">
+                <input type="hidden" name="show_id" value="{{ show.id }}">
+                <input type="hidden" name="selected_seats" id="selectedSeatsInput" value="">
+
+                <div class="seat-grid" id="seatGrid">
+                    {% set booked = booked_seats %}
+                    {% set rows = ['A','B','C','D','E','F','G','H','I','J'] %}
+                    {% set cols = range(1, 11) %}
+                    {% for row in rows %}
+                    <div class="seat-row">
+                        <span class="row-label">{{ row }}</span>
+                        {% for col in cols %}
+                            {% set seat_id = row ~ col %}
+                            {% if seat_id in booked %}
+                            <div class="seat booked" title="Booked" data-seat="{{ seat_id }}">
+                                <span>{{ col }}</span>
+                            </div>
+                            {% else %}
+                            <div class="seat available" data-seat="{{ seat_id }}" onclick="toggleSeat(this)">
+                                <span>{{ col }}</span>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="row-label">{{ row }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </form>
+        </div>
+
+        <!-- BOOKING SUMMARY (sticky bottom) -->
+        <div class="booking-summary" id="bookingSummary">
+            <div class="summary-left">
+                <div class="selected-info">
+                    <span class="selected-count" id="selectedCount">0 seats selected</span>
+                    <span class="selected-seats-list" id="selectedSeatsList">—</span>
+                </div>
+            </div>
+            <div class="summary-right">
+                <div class="total-price">
+                    <span class="total-label">Total</span>
+                    <span class="total-amount" id="totalAmount">₹0</span>
+                </div>
+                <button type="button" class="btn-confirm" id="confirmBtn" onclick="submitSeats()" disabled>
+                    Proceed to Pay →
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PRICE = {{ show.price }};
+let selectedSeats = [];
+
+function toggleSeat(el) {
+    const seat = el.dataset.seat;
+    if (el.classList.contains('selected')) {
+        el.classList.remove('selected');
+        el.classList.add('available');
+        selectedSeats = selectedSeats.filter(s => s !== seat);
+    } else {
+        if (selectedSeats.length >= 8) {
+            showToast('Maximum 8 seats per booking!', 'warning');
+            return;
+        }
+        el.classList.remove('available');
+        el.classList.add('selected');
+        selectedSeats.push(seat);
+        el.classList.add('seat-pop');
+        setTimeout(() => el.classList.remove('seat-pop'), 300);
+    }
+    updateSummary();
+}
+
+function updateSummary() {
+    const count = selectedSeats.length;
+    const total = count * PRICE;
+    document.getElementById('selectedCount').textContent = `${count} seat${count !== 1 ? 's' : ''} selected`;
+    document.getElementById('selectedSeatsList').textContent = count ? selectedSeats.sort().join(', ') : '—';
+    document.getElementById('totalAmount').textContent = `₹${total.toLocaleString()}`;
+    document.getElementById('confirmBtn').disabled = count === 0;
+    
+    const summary = document.getElementById('bookingSummary');
+    summary.classList.toggle('active', count > 0);
+}
+
+function submitSeats() {
+    if (!selectedSeats.length) return;
+    document.getElementById('selectedSeatsInput').value = selectedSeats.join(',');
+    document.getElementById('seatsForm').submit();
+}
+
+function showToast(msg, type='info') {
+    const t = document.createElement('div');
+    t.className = `toast toast-${type}`;
+    t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => t.classList.add('visible'), 10);
+    setTimeout(() => { t.classList.remove('visible'); setTimeout(() => t.remove(), 400); }, 3000);
+}
+
+// Real-time seat refresh (poll every 30s to prevent double booking)
+setInterval(async () => {
+    try {
+        const res = await fetch('/api/check-seats', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({show_id: {{ show.id }} })
+        });
+        const data = await res.json();
+        const nowBooked = data.booked_seats;
+        
+        // Mark any newly booked seats
+        nowBooked.forEach(seat => {
+            const el = document.querySelector(`[data-seat="${seat}"]`);
+            if (el && el.classList.contains('available') && !el.classList.contains('selected')) {
+                el.classList.remove('available');
+                el.classList.add('booked');
+            }
+            // If user had this selected, deselect
+            if (el && el.classList.contains('selected')) {
+                el.classList.remove('selected');
+                el.classList.add('booked');
+                selectedSeats = selectedSeats.filter(s => s !== seat);
+                updateSummary();
+                showToast(`Seat ${seat} was just booked by someone else!`, 'warning');
+            }
+        });
+    } catch(e) {}
+}, 30000);
+
+// Initialize
+updateSummary();
+</script>
+{% endblock %}

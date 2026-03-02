@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Booking Confirmed! 🎉{% endblock %}
+{% block content %}
+<div class="success-page">
+    <div class="container">
+        <!-- Success Header -->
+        <div class="success-header">
+            <div class="success-icon-wrap">
+                <div class="success-circle">
+                    <span class="check-icon">✓</span>
+                </div>
+                <div class="success-ripple"></div>
+                <div class="success-ripple ripple2"></div>
+            </div>
+            <h1>Booking Confirmed!</h1>
+            <p>Your tickets are booked. See you at the movies, {{ booking.username }}! 🍿</p>
+        </div>
+
+        <!-- TICKET CARD -->
+        <div class="final-ticket">
+            <div class="ticket-card big-ticket">
+                <div class="ticket-top">
+                    <div class="ticket-movie-info">
+                        <img src="{{ booking.poster }}" alt="{{ booking.movie_name }}" class="ticket-poster"
+                             onerror="this.src='https://via.placeholder.com/100x150/1a1a2e/e94560'">
+                        <div class="ticket-title-block">
+                            <div class="booking-id-badge">Booking #{{ booking.id }}</div>
+                            <h2>{{ booking.movie_name }}</h2>
+                            <div class="ticket-meta-row">
+                                <span>{{ booking.language }}</span>
+                                <span>·</span>
+                                <span>{{ booking.duration }}min</span>
+                                <span>·</span>
+                                <span>{{ booking.genre }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="ticket-perforation"></div>
+                <div class="ticket-body">
+                    <div class="ticket-grid-4">
+                        <div class="ticket-field">
+                            <span class="field-label">THEATRE</span>
+                            <span class="field-value">{{ booking.theatre_name }}</span>
+                        </div>
+                        <div class="ticket-field">
+                            <span class="field-label">CITY</span>
+                            <span class="field-value">{{ booking.location }}</span>
+                        </div>
+                        <div class="ticket-field">
+                            <span class="field-label">DATE</span>
+                            <span class="field-value">{{ booking.show_date.strftime('%a, %d %b %Y') }}</span>
+                        </div>
+                        <div class="ticket-field">
+                            <span class="field-label">TIME</span>
+                            <span class="field-value">{{ booking.show_time.strftime('%I:%M %p') }}</span>
+                        </div>
+                        <div class="ticket-field">
+                            <span class="field-label">SCREEN</span>
+                            <span class="field-value">Screen {{ booking.screen_number }}</span>
+                        </div>
+                        <div class="ticket-field">
+                            <span class="field-label">SEATS</span>
+                            <span class="field-value seats-highlight">{{ booking.seats | join(', ') }}</span>
+                        </div>
+                        <div class="ticket-field">
+                            <span class="field-label">BOOKED BY</span>
+                            <span class="field-value">{{ booking.username }}</span>
+                        </div>
+                        <div class="ticket-field">
+                            <span class="field-label">TOTAL PAID</span>
+                            <span class="field-value price-highlight">₹{{ booking.total_price|int }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="ticket-perforation"></div>
+                <div class="ticket-bottom">
+                    <div class="qr-code-mock">
+                        <div class="qr-inner">
+                            {% for i in range(6) %}
+                            <div class="qr-row">{% for j in range(6) %}<div class="qr-cell {% if (i+j) % 3 == 0 or (i*j) % 2 == 0 %}filled{% endif %}"></div>{% endfor %}</div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="barcode-area">
+                        <div class="barcode-lines"></div>
+                        <span>CB-{{ '%06d'|format(booking.id) }}</span>
+                        <span class="booked-on">Booked {{ booking.booked_at.strftime('%d %b %Y, %I:%M %p') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="success-actions">
+            <a href="{{ url_for('movies') }}" class="btn-primary">
+                🎬 Book Another Movie
+            </a>
+            <a href="{{ url_for('my_bookings') }}" class="btn-outline">
+                📋 My Bookings
+            </a>
+            <button onclick="window.print()" class="btn-outline">
+                🖨 Print Ticket
+            </button>
+        </div>
+
+        <!-- TIPS -->
+        <div class="tips-section">
+            <div class="tip-card">
+                <span>⏰</span>
+                <div>
+                    <strong>Arrive Early</strong>
+                    <p>Reach 15 minutes before showtime</p>
+                </div>
+            </div>
+            <div class="tip-card">
+                <span>📱</span>
+                <div>
+                    <strong>Show Ticket</strong>
+                    <p>Show this booking ID or QR at entry</p>
+                </div>
+            </div>
+            <div class="tip-card">
+                <span>🍿</span>
+                <div>
+                    <strong>Enjoy!</strong>
+                    <p>Food & beverages available at the counter</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .navbar, .footer, .success-header, .success-actions, .tips-section { display: none !important; }
+    .final-ticket { margin: 0; padding: 0; }
+    body { background: white !important; }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Confetti on load
+window.addEventListener('DOMContentLoaded', () => {
+    const colors = ['#e94560', '#FFD700', '#00b894', '#74b9ff', '#a29bfe'];
+    for (let i = 0; i < 80; i++) {
+        createConfetti(colors[Math.floor(Math.random() * colors.length)]);
+    }
+});
+
+function createConfetti(color) {
+    const el = document.createElement('div');
+    el.style.cssText = `
+        position:fixed; width:${Math.random()*10+5}px; height:${Math.random()*10+5}px;
+        background:${color}; top:-20px; left:${Math.random()*100}vw;
+        border-radius:${Math.random()>0.5?'50%':'2px'}; z-index:9999; pointer-events:none;
+        animation: confettiFall ${Math.random()*3+2}s linear ${Math.random()*2}s forwards;
+        transform: rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 6000);
+}
+
+const style = document.createElement('style');
+style.textContent = `
+@keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity:0; }
+}`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

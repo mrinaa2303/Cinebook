@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Confirm Booking{% endblock %}
+{% block content %}
+<div class="confirm-page">
+    <div class="container">
+        <div class="confirm-layout">
+            <!-- LEFT: Ticket Preview -->
+            <div class="ticket-preview">
+                <div class="ticket-card">
+                    <div class="ticket-top">
+                        <div class="ticket-movie-info">
+                            <img src="{{ show.poster }}" alt="" class="ticket-poster"
+                                 onerror="this.src='https://via.placeholder.com/80x120/1a1a2e/e94560'">
+                            <div>
+                                <h3>{{ show.movie_name }}</h3>
+                                <p>{{ show.language }} &nbsp;·&nbsp; {{ show.duration }}min</p>
+                                <span class="ticket-genre">{{ show.genre if show.genre else '' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ticket-perforation"></div>
+                    <div class="ticket-body">
+                        <div class="ticket-row">
+                            <div class="ticket-field">
+                                <span class="field-label">THEATRE</span>
+                                <span class="field-value">{{ show.theatre_name }}</span>
+                            </div>
+                            <div class="ticket-field">
+                                <span class="field-label">LOCATION</span>
+                                <span class="field-value">{{ show.location }}</span>
+                            </div>
+                        </div>
+                        <div class="ticket-row">
+                            <div class="ticket-field">
+                                <span class="field-label">DATE</span>
+                                <span class="field-value">{{ show.show_date.strftime('%a, %d %b %Y') }}</span>
+                            </div>
+                            <div class="ticket-field">
+                                <span class="field-label">TIME</span>
+                                <span class="field-value">{{ show.show_time.strftime('%I:%M %p') }}</span>
+                            </div>
+                        </div>
+                        <div class="ticket-row">
+                            <div class="ticket-field">
+                                <span class="field-label">SCREEN</span>
+                                <span class="field-value">Screen {{ show.screen_number }}</span>
+                            </div>
+                            <div class="ticket-field">
+                                <span class="field-label">SEATS</span>
+                                <span class="field-value seats-value">{{ seats | join(', ') }}</span>
+                            </div>
+                        </div>
+                        <div class="ticket-row">
+                            <div class="ticket-field">
+                                <span class="field-label">PASSENGER</span>
+                                <span class="field-value">{{ session.username }}</span>
+                            </div>
+                            <div class="ticket-field">
+                                <span class="field-label">TOTAL</span>
+                                <span class="field-value price-highlight">₹{{ total_price|int }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ticket-barcode">
+                        <div class="barcode-lines"></div>
+                        <span>CINEBOOK • PENDING CONFIRMATION</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Confirm Panel -->
+            <div class="confirm-panel">
+                <div class="confirm-header">
+                    <h2>Confirm Your Booking</h2>
+                    <p>Review the details before proceeding</p>
+                </div>
+
+                <div class="booking-breakdown">
+                    <div class="breakdown-row">
+                        <span>{{ seats|length }} × Ticket(s)</span>
+                        <span>₹{{ (total_price - (seats|length * 20))|int }}</span>
+                    </div>
+                    <div class="breakdown-row">
+                        <span>Convenience Fee</span>
+                        <span>₹{{ (seats|length * 20)|int }}</span>
+                    </div>
+                    <div class="breakdown-row total-row">
+                        <span>Total Payable</span>
+                        <span class="total-final">₹{{ total_price|int }}</span>
+                    </div>
+                </div>
+
+                <div class="payment-methods">
+                    <h4>Payment Method (Demo)</h4>
+                    <div class="payment-options">
+                        <label class="payment-option selected">
+                            <input type="radio" name="payment" checked>
+                            <span class="pay-icon">💳</span>
+                            <span>Credit/Debit Card</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment">
+                            <span class="pay-icon">📱</span>
+                            <span>UPI / QR</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment">
+                            <span class="pay-icon">🏦</span>
+                            <span>Net Banking</span>
+                        </label>
+                    </div>
+                    <div class="demo-note">
+                        <span>ℹ</span> This is a demo — no real payment required. Click Pay to confirm.
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('book') }}" id="bookForm">
+                    <button type="submit" class="btn-pay" onclick="this.innerHTML='Processing... ⏳'; this.disabled=true; this.form.submit();">
+                        <span>💳</span> Pay ₹{{ total_price|int }} & Confirm
+                    </button>
+                </form>
+
+                <a href="{{ url_for('seats', show_id=show.id) }}" class="btn-back-link">← Change Seats</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

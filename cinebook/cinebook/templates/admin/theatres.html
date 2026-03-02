@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}Admin - Theatres{% endblock %}
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">⚙ Admin Panel</div>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-item">📊 Dashboard</a>
+            <a href="{{ url_for('admin_movies') }}" class="admin-nav-item">🎬 Movies</a>
+            <a href="{{ url_for('admin_theatres') }}" class="admin-nav-item active">🏛 Theatres</a>
+            <a href="{{ url_for('admin_shows') }}" class="admin-nav-item">📅 Shows</a>
+            <a href="{{ url_for('movies') }}" class="admin-nav-item">🌐 View Site</a>
+        </nav>
+    </aside>
+    <main class="admin-main">
+        <div class="admin-page-header"><h1>🏛 Manage Theatres</h1></div>
+        <div class="admin-form-card">
+            <h3>➕ Add Theatre</h3>
+            <form method="POST" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Theatre Name *</label>
+                        <input type="text" name="name" required placeholder="e.g. PVR Cinemas - Phoenix">
+                    </div>
+                    <div class="form-group">
+                        <label>Location/City *</label>
+                        <input type="text" name="location" required placeholder="e.g. Chennai">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Number of Screens</label>
+                        <input type="number" name="screen_count" value="4" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Amenities</label>
+                        <input type="text" name="amenities" placeholder="Dolby Atmos, 4K, IMAX">
+                    </div>
+                </div>
+                <button type="submit" class="btn-admin-submit">Add Theatre</button>
+            </form>
+        </div>
+        <div class="admin-table-section">
+            <h3>All Theatres</h3>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead><tr><th>#</th><th>Name</th><th>Location</th><th>Screens</th><th>Amenities</th></tr></thead>
+                    <tbody>
+                        {% for t in theatres %}
+                        <tr>
+                            <td>{{ t.id }}</td>
+                            <td><strong>{{ t.name }}</strong></td>
+                            <td>{{ t.location }}</td>
+                            <td>{{ t.screen_count }}</td>
+                            <td>{{ t.amenities or '—' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

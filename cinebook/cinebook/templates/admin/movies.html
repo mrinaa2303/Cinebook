@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Admin - Movies{% endblock %}
+{% block content %}
+<div class="admin-layout">
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-header">⚙ Admin Panel</div>
+        <nav class="admin-nav">
+            <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-item">📊 Dashboard</a>
+            <a href="{{ url_for('admin_movies') }}" class="admin-nav-item active">🎬 Movies</a>
+            <a href="{{ url_for('admin_theatres') }}" class="admin-nav-item">🏛 Theatres</a>
+            <a href="{{ url_for('admin_shows') }}" class="admin-nav-item">📅 Shows</a>
+            <a href="{{ url_for('movies') }}" class="admin-nav-item">🌐 View Site</a>
+        </nav>
+    </aside>
+    <main class="admin-main">
+        <div class="admin-page-header">
+            <h1>🎬 Manage Movies</h1>
+        </div>
+
+        <!-- ADD MOVIE FORM -->
+        <div class="admin-form-card">
+            <h3>➕ Add New Movie</h3>
+            <form method="POST" class="admin-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Movie Name *</label>
+                        <input type="text" name="name" required placeholder="e.g. Oppenheimer">
+                    </div>
+                    <div class="form-group">
+                        <label>Language *</label>
+                        <input type="text" name="language" required placeholder="e.g. English">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Duration (minutes) *</label>
+                        <input type="number" name="duration" required placeholder="e.g. 150" min="30">
+                    </div>
+                    <div class="form-group">
+                        <label>Genre *</label>
+                        <select name="genre" required>
+                            <option value="">Select Genre</option>
+                            <option>Action</option><option>Thriller</option>
+                            <option>Sci-Fi</option><option>Drama</option>
+                            <option>Comedy</option><option>Horror</option>
+                            <option>Romance</option><option>Animation</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Rating (0-10)</label>
+                        <input type="number" name="rating" step="0.1" min="0" max="10" placeholder="8.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Release Date</label>
+                        <input type="date" name="release_date">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Poster URL *</label>
+                    <input type="url" name="poster" required placeholder="https://...">
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea name="description" required rows="3" placeholder="Movie synopsis..."></textarea>
+                </div>
+                <button type="submit" class="btn-admin-submit">Add Movie</button>
+            </form>
+        </div>
+
+        <!-- MOVIES TABLE -->
+        <div class="admin-table-section">
+            <h3>All Movies ({{ movies|length }})</h3>
+            <div class="table-wrap">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Poster</th><th>Name</th><th>Language</th>
+                            <th>Duration</th><th>Genre</th><th>Rating</th><th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for m in movies %}
+                        <tr>
+                            <td><img src="{{ m.poster }}" alt="" style="height:50px;border-radius:4px;" onerror="this.src='https://via.placeholder.com/35x50/1a1a2e/e94560'"></td>
+                            <td><strong>{{ m.name }}</strong></td>
+                            <td>{{ m.language }}</td>
+                            <td>{{ m.duration }}min</td>
+                            <td>{{ m.genre }}</td>
+                            <td>⭐ {{ m.rating }}</td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_movie', movie_id=m.id) }}"
+                                      onsubmit="return confirm('Delete {{ m.name }}?')">
+                                    <button class="btn-danger-sm">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

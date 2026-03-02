@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% block title %}My Bookings{% endblock %}
+{% block content %}
+<div class="container my-bookings-page">
+    <div class="page-header">
+        <h1>🎟 My Tickets</h1>
+        <p>All your booked experiences in one place</p>
+    </div>
+
+    {% if bookings %}
+    <div class="bookings-list">
+        {% for b in bookings %}
+        <div class="booking-item {% if b.show_date < today %}past-booking{% endif %}">
+            <div class="booking-poster-wrap">
+                <img src="{{ b.poster }}" alt="{{ b.movie_name }}" class="booking-poster"
+                     onerror="this.src='https://via.placeholder.com/80x120/1a1a2e/e94560'">
+                {% if b.status == 'booked' %}
+                <span class="status-badge active">✓ Confirmed</span>
+                {% else %}
+                <span class="status-badge cancelled">Cancelled</span>
+                {% endif %}
+            </div>
+            <div class="booking-details">
+                <h3>{{ b.movie_name }}</h3>
+                <div class="booking-meta">
+                    <span>🎭 {{ b.theatre_name }}</span>
+                    <span>📍 {{ b.location }}</span>
+                    <span>🗓 {{ b.show_date.strftime('%a, %d %b %Y') }}</span>
+                    <span>⏰ {{ b.show_time.strftime('%I:%M %p') }}</span>
+                    <span>🎬 Screen {{ b.screen_number }}</span>
+                </div>
+                <div class="booking-seats">
+                    <strong>Seats:</strong>
+                    {% for seat in b.seats %}
+                    <span class="seat-chip">{{ seat }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="booking-price-block">
+                <span class="booking-price">₹{{ b.total_price|int }}</span>
+                <span class="booking-id">#{{ b.id }}</span>
+                <span class="booking-date">{{ b.booked_at.strftime('%d %b %Y') }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">🎭</div>
+        <h3>No bookings yet</h3>
+        <p>You haven't booked any tickets yet. Start browsing movies!</p>
+        <a href="{{ url_for('movies') }}" class="btn-primary">Browse Movies</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Pass today's date to template for past booking check
+document.addEventListener('DOMContentLoaded', () => {
+    // Add visual animation
+    const items = document.querySelectorAll('.booking-item');
+    items.forEach((item, i) => {
+        item.style.animationDelay = `${i * 0.1}s`;
+        item.classList.add('fade-in-up');
+    });
+});
+</script>
+{% endblock %}

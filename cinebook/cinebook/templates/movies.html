@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Movies{% endblock %}
+{% block content %}
+
+<!-- HERO -->
+<section class="movies-hero">
+    <div class="hero-content">
+        <p class="hero-sub">Now Showing & Coming Soon</p>
+        <h1 class="hero-title">
+            <span class="gradient-text">What are you</span><br>
+            <span class="outline-text">watching tonight?</span>
+        </h1>
+    </div>
+    <div class="hero-orbs">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+    </div>
+</section>
+
+<!-- FILTERS -->
+<section class="filters-section">
+    <div class="container">
+        <form class="filter-bar" method="GET" action="{{ url_for('movies') }}" id="filterForm">
+            <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input type="text" name="search" placeholder="Search movies..." value="{{ search }}" class="search-input" oninput="debounceFilter()">
+            </div>
+            <div class="filter-group">
+                <label>City</label>
+                <select name="city" onchange="document.getElementById('filterForm').submit()" class="filter-select">
+                    <option value="">All Cities</option>
+                    {% for c in cities %}
+                    <option value="{{ c.location }}" {% if c.location == selected_city %}selected{% endif %}>{{ c.location }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Genre</label>
+                <select name="genre" onchange="document.getElementById('filterForm').submit()" class="filter-select">
+                    <option value="">All Genres</option>
+                    {% for g in genres %}
+                    <option value="{{ g.genre }}" {% if g.genre == selected_genre %}selected{% endif %}>{{ g.genre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-filter">Apply</button>
+            {% if search or selected_city or selected_genre %}
+            <a href="{{ url_for('movies') }}" class="btn-clear">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+</section>
+
+<!-- MOVIES GRID -->
+<section class="movies-section">
+    <div class="container">
+        {% if movies %}
+        <div class="movies-count">
+            <span>{{ movies|length }} movie{{ 's' if movies|length != 1 else '' }} found</span>
+        </div>
+        <div class="movies-grid" id="moviesGrid">
+            {% for movie in movies %}
+            <article class="movie-card" data-genre="{{ movie.genre }}" data-name="{{ movie.name|lower }}">
+                <div class="movie-poster-wrap">
+                    <img src="{{ movie.poster }}" alt="{{ movie.name }}" class="movie-poster" loading="lazy"
+                         onerror="this.src='https://via.placeholder.com/300x450/1a1a2e/e94560?text={{ movie.name|urlencode }}'">
+                    <div class="movie-overlay">
+                        <div class="movie-meta-overlay">
+                            <span class="badge-lang">{{ movie.language }}</span>
+                            <span class="badge-dur">{{ movie.duration // 60 }}h {{ movie.duration % 60 }}m</span>
+                        </div>
+                        <a href="{{ url_for('shows', movie_id=movie.id) }}" class="btn-book-now">
+                            Book Now
+                        </a>
+                    </div>
+                    <div class="movie-rating">
+                        <span>⭐</span> {{ movie.rating }}
+                    </div>
+                </div>
+                <div class="movie-info">
+                    <h3 class="movie-title">{{ movie.name }}</h3>
+                    <div class="movie-tags">
+                        <span class="tag">{{ movie.genre }}</span>
+                        <span class="tag tag-lang">{{ movie.language }}</span>
+                    </div>
+                    <p class="movie-desc">{{ movie.description[:90] }}{% if movie.description|length > 90 %}...{% endif %}</p>
+                    <a href="{{ url_for('shows', movie_id=movie.id) }}" class="movie-cta">
+                        <span>View Showtimes</span> <span>›</span>
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎭</div>
+            <h3>No movies found</h3>
+            <p>Try adjusting your filters or search query.</p>
+            <a href="{{ url_for('movies') }}" class="btn-primary">Browse All Movies</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let filterTimer;
+function debounceFilter() {
+    clearTimeout(filterTimer);
+    filterTimer = setTimeout(() => document.getElementById('filterForm').submit(), 600);
+}
+// Animate cards on load
+window.addEventListener('DOMContentLoaded', () => {
+    const cards = document.querySelectorAll('.movie-card');
+    cards.forEach((card, i) => {
+        card.style.animationDelay = `${i * 0.07}s`;
+        card.classList.add('fade-in-up');
+    });
+});
+</script>
+{% endblock %}

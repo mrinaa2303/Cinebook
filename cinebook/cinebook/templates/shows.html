@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}{{ movie.name }} - Showtimes{% endblock %}
+{% block content %}
+
+<!-- MOVIE DETAIL HERO -->
+<section class="movie-detail-hero">
+    <div class="detail-bg" style="background-image: url('{{ movie.poster }}')"></div>
+    <div class="detail-gradient"></div>
+    <div class="container detail-content">
+        <div class="detail-poster-wrap">
+            <img src="{{ movie.poster }}" alt="{{ movie.name }}" class="detail-poster"
+                 onerror="this.src='https://via.placeholder.com/300x450/1a1a2e/e94560?text={{ movie.name|urlencode }}'">
+        </div>
+        <div class="detail-info">
+            <div class="detail-badges">
+                <span class="badge-primary">{{ movie.genre }}</span>
+                <span class="badge-secondary">{{ movie.language }}</span>
+                <span class="badge-rating">⭐ {{ movie.rating }}</span>
+            </div>
+            <h1 class="detail-title">{{ movie.name }}</h1>
+            <div class="detail-meta">
+                <div class="meta-item">
+                    <span class="meta-icon">⏱</span>
+                    <span>{{ movie.duration // 60 }}h {{ movie.duration % 60 }}m</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-icon">🗓</span>
+                    <span>{{ movie.release_date.strftime('%b %d, %Y') if movie.release_date else 'Now Showing' }}</span>
+                </div>
+            </div>
+            <p class="detail-desc">{{ movie.description }}</p>
+        </div>
+    </div>
+</section>
+
+<!-- SHOWTIMES SECTION -->
+<section class="showtimes-section">
+    <div class="container">
+        <div class="section-header">
+            <h2>Available Showtimes</h2>
+            <form class="city-filter-form" method="GET">
+                <select name="city" onchange="this.form.submit()" class="filter-select">
+                    <option value="">All Cities</option>
+                    {% for c in cities %}
+                    <option value="{{ c.location }}" {% if c.location == selected_city %}selected{% endif %}>{{ c.location }}</option>
+                    {% endfor %}
+                </select>
+            </form>
+        </div>
+
+        {% if shows_by_date %}
+            {% for date_str, day_shows in shows_by_date.items() %}
+            <div class="showdate-block">
+                <div class="date-header">
+                    <span class="date-badge">
+                        {% set d = day_shows[0].show_date %}
+                        <span class="date-day">{{ d.strftime('%a') }}</span>
+                        <span class="date-num">{{ d.strftime('%d') }}</span>
+                        <span class="date-mon">{{ d.strftime('%b') }}</span>
+                    </span>
+                    <div class="date-line"></div>
+                </div>
+
+                <!-- Group by theatre -->
+                {% set theatres_seen = namespace(names=[]) %}
+                {% for show in day_shows %}
+                    {% if show.theatre_name not in theatres_seen.names %}
+                        {% set _ = theatres_seen.names.append(show.theatre_name) %}
+                        <div class="theatre-row">
+                            <div class="theatre-info">
+                                <div class="theatre-left">
+                                    <h4 class="theatre-name">🎭 {{ show.theatre_name }}</h4>
+                                    <span class="theatre-loc">📍 {{ show.location }}</span>
+                                    {% if show.amenities %}
+                                    <div class="amenity-tags">
+                                        {% for a in show.amenities.split(',') %}
+                                        <span class="amenity-tag">{{ a.strip() }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <div class="showtime-slots">
+                                    {% for s in day_shows if s.theatre_name == show.theatre_name %}
+                                    <a href="{{ url_for('seats', show_id=s.id) }}" class="showtime-slot">
+                                        <span class="slot-time">{{ s.show_time.strftime('%I:%M %p') if s.show_time else s.show_time }}</span>
+                                        <span class="slot-screen">Screen {{ s.screen_number }}</span>
+                                        <span class="slot-price">₹{{ s.price|int }}</span>
+                                    </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📅</div>
+            <h3>No shows available</h3>
+            <p>No upcoming shows for this movie{% if selected_city %} in {{ selected_city }}{% endif %}.</p>
+            <a href="{{ url_for('movies') }}" class="btn-primary">Back to Movies</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
